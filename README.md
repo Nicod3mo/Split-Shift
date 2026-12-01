@@ -425,6 +425,15 @@ Rust ran with the GNU toolchain because the machine has no Visual Studio C++ lin
 linking of automerge's `getrandom` needs binutils it doesn't have either, so native `cargo test`
 and the Docker image run in CI.
 
+### CI (GitHub Actions, ubuntu-24.04, [run 46738056828](https://github.com/Nicod3mo/Split-Shift/actions/runs/46738056828))
+
+| Job | Outcome |
+|---|---|
+| core: fmt, clippy with warnings denied, native `cargo test`, wasm build | Pass, 71 native tests (including the process and file tests) |
+| app: fixture equality, gofmt, vet, `go test -tags embedcore` with the real core | Pass |
+| web: install, build, Playwright files parse | Pass |
+| acceptance: Docker image on `PORT=9090`, `/healthz`, `scripts/smoke.sh`, Playwright | Pass: `smoke: ok`, 11 checks, with the exported replay imported into a second session; Playwright 9 passed |
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

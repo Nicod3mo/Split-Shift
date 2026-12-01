@@ -40,7 +40,9 @@ export function createTerminal(container, { onResize }) {
     fontFamily:
       'ui-monospace, "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace',
     fontSize: FONT_SIZES[0],
-    lineHeight: 1,
+    // A little extra height so underscores (filter_code, needs_parts) aren't
+    // clipped at the bottom of each row by fonts like DejaVu Sans Mono.
+    lineHeight: 1.1,
     allowProposedApi: false,
     screenReaderMode: false,
     theme: {
