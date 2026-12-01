@@ -1,0 +1,32 @@
+[package]
+name = "splitshift-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+description = "Replays an automerge sync conflict from a JSON fixture: fork, capture, deliver, get_all, resolve, export."
+
+[lib]
+name = "splitshift_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "splitshift-core"
+path = "src/main.rs"
+
+[dependencies]
+automerge = "=0.12.0"
+base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["float_roundtrip", "raw_value"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

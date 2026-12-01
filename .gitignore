@@ -1,0 +1,19 @@
+# Rust build output
+target/
+
+# Native binary from scripts/build.sh
+bin/
+
+# Core wasm copied into the Go module by scripts/build.sh, CI and Docker
+app/internal/engine/*.wasm
+
+# Web client
+node_modules/
+dist/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Replays exported by the native TUI into the current directory
+/splitshift-replay-*.json

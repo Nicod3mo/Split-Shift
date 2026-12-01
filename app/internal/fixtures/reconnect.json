@@ -1,0 +1,29 @@
+{
+  "schema": "splitshift.fixture.v1",
+  "title": "WO-48213 · filter swap · update lost after reconnect",
+  "work_order": {
+    "id": "WO-48213",
+    "customer": "[redacted] clinic, site 4",
+    "asset": "Rooftop unit RTU-3",
+    "status": "dispatched",
+    "filter_code": "F3",
+    "replacement_count": 0,
+    "technician": "[redacted]"
+  },
+  "devices": {
+    "A": { "label": "Technician tablet", "actor": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1" },
+    "B": { "label": "Dispatch console", "actor": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2" }
+  },
+  "edits": [
+    { "id": "A1", "device": "A", "at": "2026-11-28T14:02:11Z", "set": { "filter_code": "F7" } },
+    { "id": "A2", "device": "A", "at": "2026-11-28T14:05:40Z", "set": { "status": "complete" } },
+    { "id": "B1", "device": "B", "at": "2026-11-28T14:03:02Z", "set": { "replacement_count": 2 } },
+    { "id": "B2", "device": "B", "at": "2026-11-28T14:04:55Z", "set": { "status": "needs_parts" } }
+  ],
+  "delivery": [
+    { "change": "A1", "to": "B" },
+    { "change": "A2", "to": "B" },
+    { "change": "B1", "to": "A" },
+    { "change": "B2", "to": "A" }
+  ]
+}

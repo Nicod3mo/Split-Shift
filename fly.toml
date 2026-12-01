@@ -1,0 +1,46 @@
+# Fly.io configuration for the Split Shift browser interface (the Docker image
+# built from ./Dockerfile). Rename `app` to a name you own before deploying.
+#
+# Replay sessions live in the server's memory, so run exactly ONE machine:
+#   fly launch --copy-config --no-deploy --name <your-app>   # first time only
+#   fly deploy --ha=false                                     # one machine, no standby
+#   fly scale count 1                                         # if more machines exist
+# Post-deploy smoke check (also imports an exported replay):
+#   bash scripts/smoke.sh https://<your-app>.fly.dev
+#
+# With auto stop/start an idle machine stops and its sessions are dropped;
+# browser tabs then start a fresh replay on their next action.
+
+app = "split-shift"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  STATIC_DIR = "/app/web"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 100
+    hard_limit = 200
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

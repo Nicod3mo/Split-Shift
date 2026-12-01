@@ -1,0 +1,10 @@
+# The core wasm is copied in by scripts/build.sh, CI and the Dockerfile for
+# -tags embedcore builds; it is never committed.
+/internal/engine/*.wasm
+
+# Binaries from `go build` in this directory
+/splitshift
+/splitshift.exe
+
+# Replays exported by the native TUI when run from this directory
+/splitshift-replay-*.json

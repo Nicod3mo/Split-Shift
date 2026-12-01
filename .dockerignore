@@ -1,0 +1,14 @@
+# Keep the build context small and free of local build output.
+.git
+.github
+**/node_modules
+**/target
+bin
+web/dist
+web/test-results
+web/playwright-report
+app/internal/engine/*.wasm
+splitshift-replay-*.json
+Dockerfile
+.dockerignore
+fly.toml

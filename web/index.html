@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0d1117" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Split Shift replays two offline device logs of one work order, shows where they diverge and how they converge."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Split Shift · replay</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#final-text">Skip to the final work order</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M4 16h6c3 0 4-7 8-7h10M10 16c3 0 4 7 8 7h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+        <div>
+          <h1>Split Shift</h1>
+          <p class="tagline">Replay two offline device logs of one work order.</p>
+        </div>
+      </div>
+      <div class="status" role="status" aria-label="Replay status">
+        <span class="chip chip-step">
+          <span id="step">Step – / –</span>
+          <span id="kind" class="chip-sub"></span>
+        </span>
+        <span class="chip chip-connection" data-state="unknown">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="connection">Connecting…</span>
+        </span>
+        <span class="chip chip-resolution">
+          <span id="resolution">No resolution</span>
+        </span>
+      </div>
+    </header>
+
+    <nav class="toolbar" aria-label="Replay controls">
+      <div class="group" role="group" aria-label="Step">
+        <button type="button" id="first" class="btn" aria-keyshortcuts="Home g" title="First step (Home, g)">
+          <span aria-hidden="true">⏮</span> First
+        </button>
+        <button type="button" id="prev" class="btn" aria-keyshortcuts="ArrowLeft h" title="Previous step (←, h)">
+          <span aria-hidden="true">◀</span> Prev
+        </button>
+        <button type="button" id="next" class="btn btn-primary" aria-keyshortcuts="ArrowRight l" title="Next step (→, l)">
+          Next <span aria-hidden="true">▶</span>
+        </button>
+        <button type="button" id="last" class="btn" aria-keyshortcuts="End Shift+G" title="Last step (End, G)">
+          Last <span aria-hidden="true">⏭</span>
+        </button>
+      </div>
+
+      <div class="group group-scrub">
+        <label for="scrub" class="scrub-label">Scrub</label>
+        <input type="range" id="scrub" min="0" max="0" step="1" value="0" disabled aria-keyshortcuts="[ ]" />
+      </div>
+
+      <div class="group" role="group" aria-label="Resolve the conflict">
+        <button type="button" id="resolve-a" class="btn btn-a" aria-pressed="false" aria-keyshortcuts="a" title="Keep device A's values (a)">
+          Resolve with A
+        </button>
+        <button type="button" id="resolve-b" class="btn btn-b" aria-pressed="false" aria-keyshortcuts="b" title="Keep device B's values (b)">
+          Resolve with B
+        </button>
+        <button type="button" id="clear-resolution" class="btn" aria-keyshortcuts="x" title="Clear the resolution (x)">
+          Clear
+        </button>
+      </div>
+
+      <div class="group" role="group" aria-label="Files">
+        <input type="file" id="load-file" class="visually-hidden" accept=".json,application/json" />
+        <label for="load-file" class="btn" title="Load a fixture or replay JSON file">Load file…</label>
+        <button type="button" id="export" class="btn" aria-keyshortcuts="e" title="Download the replay as JSON (e)">
+          Export
+        </button>
+        <button type="button" id="reset" class="btn btn-quiet" title="Go back to the built-in seed fixture">
+          Reset
+        </button>
+      </div>
+
+      <div class="group" role="group" aria-label="View">
+        <button type="button" id="view-toggle" class="btn" aria-pressed="false" aria-keyshortcuts="t" title="Show the plain-text view in the terminal (t)">
+          Text view
+        </button>
+      </div>
+    </nav>
+
+    <div id="error" class="notice" role="alert" hidden>
+      <div class="notice-body">
+        <strong id="error-title" class="notice-title"></strong>
+        <span id="error-detail" class="notice-detail"></span>
+      </div>
+      <div class="notice-actions">
+        <button type="button" id="error-retry" class="btn btn-small" hidden>Retry</button>
+        <button type="button" id="error-dismiss" class="btn btn-small btn-quiet" aria-label="Dismiss message">Dismiss</button>
+      </div>
+    </div>
+
+    <main class="workspace" id="workspace" aria-busy="true">
+      <section class="panel terminal-panel" aria-labelledby="terminal-heading">
+        <h2 id="terminal-heading" class="visually-hidden">Replay timeline</h2>
+        <p class="visually-hidden">
+          The terminal below draws the two device lanes. The same information is available as text in the
+          status bar, the conflicts list and the final work order.
+        </p>
+        <div id="terminal" class="term-host" aria-hidden="true"></div>
+      </section>
+
+      <aside class="side" aria-label="Replay details">
+        <section class="panel card" aria-labelledby="conflicts-heading">
+          <h2 id="conflicts-heading">Conflicts at this step</h2>
+          <p id="conflicts-empty" class="muted">None.</p>
+          <ul id="conflicts" class="conflicts" hidden></ul>
+        </section>
+
+        <section id="final-text" class="panel card final-text" aria-live="polite" aria-labelledby="final-text-heading" tabindex="-1">
+          <h2 id="final-text-heading">Final work order</h2>
+          <pre id="final-text-body" class="final-text-body">Loading…</pre>
+        </section>
+
+        <details id="help" class="panel card help">
+          <summary>Keyboard shortcuts</summary>
+          <dl class="keys">
+            <div><dt><kbd>←</kbd> <kbd>→</kbd> or <kbd>h</kbd> <kbd>l</kbd></dt><dd>Previous / next step</dd></div>
+            <div><dt><kbd>Home</kbd> <kbd>End</kbd> or <kbd>g</kbd> <kbd>G</kbd></dt><dd>First / last step</dd></div>
+            <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Jump 5 steps back / forward</dd></div>
+            <div><dt><kbd>a</kbd> <kbd>b</kbd></dt><dd>Resolve with device A / B</dd></div>
+            <div><dt><kbd>x</kbd></dt><dd>Clear the resolution</dd></div>
+            <div><dt><kbd>t</kbd></dt><dd>Toggle the text view</dd></div>
+            <div><dt><kbd>e</kbd></dt><dd>Export the replay</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Dismiss a message, close this list or leave the text view</dd></div>
+          </dl>
+        </details>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <p>Each browser tab runs its own replay, kept in server memory until it has been idle for 30 minutes.</p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
