@@ -1,5 +1,7 @@
 # Split Shift
 
+[![CI](https://github.com/Nicod3mo/Split-Shift/actions/workflows/ci.yml/badge.svg)](https://github.com/Nicod3mo/Split-Shift/actions/workflows/ci.yml)
+
 A technician's update "disappeared after reconnect". Split Shift replays that ticket from two
 redacted device logs: it rebuilds both replicas of the work order with
 [Automerge](https://automerge.org/), delivers the captured changes in the order the logs show,
